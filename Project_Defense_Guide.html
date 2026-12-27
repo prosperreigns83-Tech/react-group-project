@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frica Xchange - Project Defense Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color:#1f2933; line-height:1.45; font-size:11.5pt; margin:0; }
+  h1 { color:#c91f27; font-size:28pt; margin:0 0 8mm; }
+  h2 { color:#1f2933; font-size:18pt; border-bottom:1px solid #e5e7eb; padding-bottom:3mm; margin:10mm 0 4mm; page-break-after:avoid; }
+  h3 { font-size:13pt; margin:6mm 0 2mm; color:#b91c1c; page-break-after:avoid; }
+  p { margin:2mm 0 3mm; }
+  ul, ol { margin:2mm 0 3mm 6mm; }
+  li { margin:1.2mm 0; }
+  code { background:#f3f4f6; padding:0.3mm 1mm; border-radius:2px; font-family:"Cascadia Mono", Consolas, monospace; font-size:9pt; }
+  pre { background:#111827; color:#f9fafb; padding:4mm; border-radius:5px; overflow:hidden; white-space:pre-wrap; font-size:8.5pt; line-height:1.38; page-break-inside:avoid; }
+  table { width:100%; border-collapse:collapse; margin:3mm 0 5mm; font-size:9.5pt; }
+  th { background:#c91f27; color:#fff; text-align:left; }
+  th, td { border:1px solid #d1d5db; padding:2mm; vertical-align:top; }
+  .cover { height:245mm; display:flex; flex-direction:column; justify-content:center; page-break-after:always; }
+  .cover h1 { font-size:34pt; }
+  .cover .subtitle { font-size:16pt; color:#4b5563; }
+  .cover .meta { margin-top:18mm; color:#6b7280; }
+  .badge { display:inline-block; background:#fee2e2; color:#991b1b; padding:1mm 2mm; border-radius:20px; font-weight:700; }
+  .page { page-break-before:always; }
+  .qa { margin:3mm 0 4mm; padding:3mm 4mm; border-left:4px solid #dc2626; background:#fafafa; page-break-inside:avoid; }
+  .q { font-weight:700; color:#991b1b; }
+  .a { margin-top:1mm; }
+  .small { font-size:9pt; color:#6b7280; }
+  .flow { display:flex; flex-wrap:wrap; gap:2mm; margin:3mm 0 5mm; }
+  .flow span { background:#f3f4f6; border:1px solid #d1d5db; border-radius:20px; padding:1.2mm 2.5mm; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <span class="badge">PROJECT DEFENSE GUIDE</span>
+  <h1>Frica Xchange<br>React Website Project</h1>
+  <p class="subtitle">Architecture, implementation, page navigation, technical questions, and viva answers</p>
+  <p class="meta"><strong>Framework:</strong> React 16.14.0 + ReactDOM 16.14.0<br><strong>Build tool:</strong> Vite 8<br><strong>Project name:</strong> Frica Xchange</p>
+</section>
+
+<section>
+<h2>1. Project Overview</h2>
+<p>This project is a front-end money-transfer website built to match a set of supplied screenshots. It contains a public landing page, login and registration pages, a dashboard, transaction history, beneficiary management, account limits, profile information, and transfer/payment flows.</p>
+
+<h3>Main Technologies</h3>
+<table>
+<tr><th>Technology</th><th>Purpose</th></tr>
+<tr><td>React 16.14.0</td><td>Build reusable interface components and manage state.</td></tr>
+<tr><td>ReactDOM 16.14.0</td><td>Mount the React application into the HTML page.</td></tr>
+<tr><td>Vite</td><td>Development server and production bundler.</td></tr>
+<tr><td>JavaScript / JSX</td><td>Application logic and component markup.</td></tr>
+<tr><td>CSS</td><td>Layout, colors, sizes, responsiveness, cards, modals, and dashboard styling.</td></tr>
+<tr><td>ESLint</td><td>Find unused imports and common React JavaScript errors.</td></tr>
+</table>
+
+<h3>Important Project Status</h3>
+<ul>
+<li>The project is a front-end prototype.</li>
+<li>It does not currently connect to a real database or payment API.</li>
+<li>Form values are not submitted to a server.</li>
+<li>Navigation is implemented with React state rather than React Router.</li>
+<li>This is suitable for a design/class project, but not a real financial service without backend validation and security work.</li>
+</ul>
+</section>
+
+<section class="page">
+<h2>2. React 16 and Project Setup</h2>
+<h3>Why React 16 Was Used</h3>
+<p>React 16.14.0 was chosen because it uses the older React API and supports the class-project requirement. The original React 19 entry using <code>createRoot</code> was changed to the React 16 entry using <code>ReactDOM.render()</code>.</p>
+
+<pre>"dependencies": {
+  "react": "16.14.0",
+  "react-dom": "16.14.0"
+}</pre>
+
+<h3>Entry Point: src/main.jsx</h3>
+<pre>import React from 'react'
+import ReactDOM from 'react-dom'
+import './index.css'
+import App from './App.jsx'
+
+ReactDOM.render(
+  &lt;React.StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/React.StrictMode&gt;,
+  document.getElementById('root')
+)</pre>
+
+<p><code>main.jsx</code> mounts the root application component into the <code>&lt;div id="root"&gt;</code> element found in <code>index.html</code>. <code>React.StrictMode</code> helps reveal some development-time issues.</p>
+
+<h3>Install and Run</h3>
+<pre>npm install
+npm run dev -- --host 127.0.0.1
+npm run build
+npm run lint
+npm run preview</pre>
+
+<p>The development address is normally <code>http://127.0.0.1:5173/</code>. <code>npm run build</code> creates a production version in <code>dist</code>. <code>npm run preview</code> previews that production build.</p>
+</section>
+
+<section class="page">
+<h2>3. Folder and File Structure</h2>
+<table>
+<tr><th>File or folder</th><th>Responsibility</th></tr>
+<tr><td>index.html</td><td>Browser HTML shell; contains the root element.</td></tr>
+<tr><td>src/main.jsx</td><td>React entry point and mounting code.</td></tr>
+<tr><td>src/App.jsx</td><td>Main page switch and imports for page components.</td></tr>
+<tr><td>src/App.css</td><td>Shared stylesheet for the landing, login, registration, dashboard, modals, and status pages.</td></tr>
+<tr><td>src/index.css</td><td>Global body, font, and root styles.</td></tr>
+<tr><td>src/pages/</td><td>Separate JSX files for individual pages and page sections.</td></tr>
+<tr><td>src/assets/</td><td>Imported image and starter assets.</td></tr>
+<tr><td>package.json</td><td>Dependencies and npm scripts.</td></tr>
+<tr><td>eslint.config.js</td><td>Lint rules.</td></tr>
+<tr><td>vite.config.js</td><td>Vite configuration.</td></tr>
+</table>
+
+<h3>Main Page Files</h3>
+<ul>
+<li><code>LandingPage.jsx</code> - public homepage</li>
+<li><code>LoginPage.jsx</code> - login form</li>
+<li><code>RegisterPage.jsx</code> - registration flow container</li>
+<li><code>VerifyEmailPage.jsx</code></li>
+<li><code>UploadCredentialsPage.jsx</code></li>
+<li><code>PassportPhotoPage.jsx</code></li>
+<li><code>ProofOfResidencePage.jsx</code></li>
+<li><code>TransactionPinPage.jsx</code> and <code>ConfirmPinPage.jsx</code></li>
+<li><code>DashboardPage.jsx</code> - signed-in dashboard shell</li>
+<li><code>TransactionHistoryPage.jsx</code> and <code>TransactionDetailPage.jsx</code></li>
+<li><code>BeneficiariesPage.jsx</code> and <code>AddBeneficiaryPage.jsx</code></li>
+<li><code>AccountLimitsPage.jsx</code> and limit-request pages</li>
+<li><code>ProfilePage.jsx</code></li>
+<li><code>TransferReviewPage.jsx</code>, <code>ImportantNoticePage.jsx</code>, and <code>TransferSuccessfulPage.jsx</code></li>
+</ul>
+</section>
+
+<section class="page">
+<h2>4. How Page Navigation Works</h2>
+<h3>Main Page State</h3>
+<p>The project currently does not use React Router. <code>App.jsx</code> uses React state to decide which top-level page should render.</p>
+
+<pre>const [page, setPage] = useState('landing')
+
+if (page === 'login') return &lt;LoginPage ... /&gt;
+if (page === 'register') return &lt;RegisterPage ... /&gt;
+if (page === 'dashboard') return &lt;DashboardPage /&gt;
+
+return &lt;LandingPage ... /&gt;</pre>
+
+<h3>Navigation Concept</h3>
+<p><code>setPage()</code> updates a state value. React then re-renders the component and decides which JSX page should replace the current page.</p>
+
+<div class="flow">
+<span>Landing</span><b>→</b><span>Login</span><b>→</b><span>Dashboard</span>
+</div>
+<div class="flow">
+<span>Landing</span><b>→</b><span>Register</span><b>→</b><span>Verify Email</span><b>→</b><span>Upload ID</span><b>→</b><span>Passport Photo</span><b>→</b><span>Proof of Residence</span><b>→</b><span>PIN</span><b>→</b><span>Confirm PIN</span><b>→</b><span>Login</span>
+</div>
+
+<h3>Dashboard View State</h3>
+<p>Inside <code>DashboardPage.jsx</code>, <code>activeView</code> switches between Home, transaction history, transaction detail, beneficiaries, account limits, profile, transfer review, and success/notice views.</p>
+
+<pre>const [activeView, setActiveView] = useState('home')</pre>
+
+<p>This is a state-based single-page application approach. React Router would normally be used for browser URLs, browser history, refreshable routes, and direct route access.</p>
+</section>
+
+<section class="page">
+<h2>5. Landing Page</h2>
+<p><code>LandingPage.jsx</code> contains the public homepage. Major sections include:</p>
+<ol>
+<li>Dark navigation header with Logo, Login, and Register buttons.</li>
+<li>Hero section with transfer message and transfer form.</li>
+<li>Why choose section.</li>
+<li>Register invitation banner.</li>
+<li>How it works cards.</li>
+<li>Countries list.</li>
+<li>Distance/statistics section.</li>
+<li>News and FAQ section.</li>
+<li>Application download section.</li>
+</ol>
+
+<h3>Example State in Landing Page</h3>
+<pre>const [fromAmount, setFromAmount] = useState('1000')
+const [fromCurrency, setFromCurrency] = useState('EUR')
+const [toCurrency, setToCurrency] = useState('NGN')</pre>
+
+<p><code>onChange</code> updates the amount. The currency buttons update the selected currency state. The landing page uses controlled input for the sender amount.</p>
+
+<h3>Why a Component File Was Used</h3>
+<p>Separating the landing page improves readability. It prevents <code>App.jsx</code> from becoming a very large file and allows the landing UI to change without editing login or dashboard code.</p>
+</section>
+
+<section class="page">
+<h2>6. Login Page</h2>
+<p><code>LoginPage.jsx</code> contains controlled email and password values.</p>
+
+<pre>const [email, setEmail] = useState('')
+const [password, setPassword] = useState('')
+const [showPassword, setShowPassword] = useState(false)</pre>
+
+<h3>Password Visibility</h3>
+<p>The password input has type <code>password</code> or <code>text</code>, controlled by <code>showPassword</code>. Clicking the eye button toggles this state.</p>
+
+<h3>Sign In</h3>
+<p>The submit handler prevents page reload and calls <code>onSignIn()</code>, which is passed from <code>App.jsx</code>. <code>onSignIn</code> changes <code>page</code> from <code>login</code> to <code>dashboard</code>.</p>
+
+<pre>onSubmit={(event) =&gt; {
+  event.preventDefault()
+  onSignIn()
+}}</pre>
+
+<p><strong>Note:</strong> It does not currently verify credentials against a database. It demonstrates the interface flow.</p>
+</section>
+
+<section class="page">
+<h2>7. Registration Flow</h2>
+<p><code>RegisterPage.jsx</code> manages registration with a local <code>registerStep</code> state.</p>
+
+<pre>const [registerStep, setRegisterStep] = useState('signup')</pre>
+
+<table>
+<tr><th>State</th><th>Page component</th></tr>
+<tr><td>signup</td><td>Registration form</td></tr>
+<tr><td>verify</td><td>VerifyEmailPage</td></tr>
+<tr><td>upload</td><td>UploadCredentialsPage</td></tr>
+<tr><td>photograph</td><td>PassportPhotoPage</td></tr>
+<tr><td>residence</td><td>ProofOfResidencePage</td></tr>
+<tr><td>pin</td><td>TransactionPinPage</td></tr>
+<tr><td>confirm-pin</td><td>ConfirmPinPage</td></tr>
+</table>
+
+<h3>How the Steps Advance</h3>
+<p>When a form submits or Next is clicked, <code>setRegisterStep()</code> is called. React immediately renders the matching page component.</p>
+
+<h3>Registration Form Fields</h3>
+<ul>
+<li>First name</li>
+<li>Last name</li>
+<li>Country of residence</li>
+<li>Email</li>
+<li>Phone number</li>
+<li>Password</li>
+<li>Confirm password</li>
+<li>Terms and privacy checkbox</li>
+</ul>
+
+<h3>Multi-Step Purpose</h3>
+<p>The flow verifies account details in stages. This follows the screenshots and gives the user a clear three-step registration indicator.</p>
+</section>
+
+<section class="page">
+<h2>8. Dashboard and Sidebar</h2>
+<p><code>DashboardPage.jsx</code> provides the signed-in application shell. It contains the Logo, profile header, notification icon, sidebar navigation, and a content area.</p>
+
+<h3>Active View State</h3>
+<pre>const [activeView, setActiveView] = useState('home')</pre>
+
+<h3>Sidebar Destinations</h3>
+<table>
+<tr><th>Sidebar item</th><th>activeView value</th></tr>
+<tr><td>Home</td><td>home</td></tr>
+<tr><td>Transaction History</td><td>history</td></tr>
+<tr><td>Beneficiaries</td><td>beneficiaries</td></tr>
+<tr><td>Account limits</td><td>limits</td></tr>
+<tr><td>Profile</td><td>profile</td></tr>
+</table>
+
+<h3>Conditional Rendering</h3>
+<pre>{activeView === 'history' ? (
+  &lt;TransactionHistoryPage /&gt;
+) : (
+  /* Home content */
+)}</pre>
+
+<p>Conditional rendering is used instead of URL routing. Every sidebar click changes <code>activeView</code>, then React replaces the dashboard content.</p>
+</section>
+
+<section class="page">
+<h2>9. Dashboard Home Page</h2>
+<p>The Home dashboard contains:</p>
+<ul>
+<li>Welcome heading</li>
+<li>Transfers-made statistic</li>
+<li>Beneficiaries statistic</li>
+<li>Recent transfers</li>
+<li>Current limits</li>
+<li>Make a Transfer form</li>
+</ul>
+
+<h3>Recent Transfer Row</h3>
+<p>The first row opens <code>TransactionDetailPage.jsx</code>. This is implemented by setting <code>activeView</code> to <code>detail-home</code> when the row is clicked.</p>
+
+<h3>Higher Limits Link</h3>
+<p>The line “temporarily or permanently, click here” changes <code>activeView</code> to <code>limits</code>, opening the Account Limits page.</p>
+
+<h3>Make a Transfer</h3>
+<ul>
+<li><strong>You send:</strong> amount and send currency.</li>
+<li><strong>Payment method:</strong> select field.</li>
+<li><strong>Select recipient:</strong> opens beneficiary picker.</li>
+<li><strong>Recipient gets:</strong> amount and receive currency.</li>
+<li><strong>Send:</strong> opens confirmation modal.</li>
+</ul>
+
+<h3>Send Confirmation Flow</h3>
+<div class="flow"><span>Send</span><b>→</b><span>No / Yes</span><b>→</b><span>Transfer details</span><b>→</b><span>Send now</span><b>→</b><span>Review</span><b>→</b><span>Make payment</span><b>→</b><span>PIN</span><b>→</b><span>Important Notice</span><b>→</b><span>Transfer Successful</span></div>
+</section>
+
+<section class="page">
+<h2>10. Transaction History and Details</h2>
+<h3>Transaction History</h3>
+<p><code>TransactionHistoryPage.jsx</code> contains a search field, date filter, filter button, and HTML table. It maps an array or repeated row data to table rows.</p>
+
+<h3>Transaction Details</h3>
+<p><code>TransactionDetailPage.jsx</code> displays:</p>
+<ul>
+<li>Reference number</li>
+<li>Status</li>
+<li>Transaction date</li>
+<li>Recipient</li>
+<li>Amount sent</li>
+<li>Completion date</li>
+<li>Fee</li>
+<li>Payment method</li>
+<li>Receiver account details</li>
+</ul>
+
+<p>Clicking the first transaction history row changes <code>activeView</code> to <code>detail</code>. Clicking the first recent transfer on Home uses <code>detail-home</code> so the detail page can show the Go Home link and PDF actions.</p>
+</section>
+
+<section class="page">
+<h2>11. Beneficiaries</h2>
+<p><code>BeneficiariesPage.jsx</code> displays a search field, Add Beneficiary button, account name, country, View, and Delete actions.</p>
+
+<h3>Add Beneficiary</h3>
+<p><code>AddBeneficiaryPage.jsx</code> collects account name, bank, account number, and bank location. Its submit handler changes the dashboard back to the Beneficiaries view.</p>
+
+<h3>Why State Is Used</h3>
+<p>The prototype does not save the beneficiary to a database. React state/navigation demonstrates the intended user journey. A real application would validate the fields and save them through an API.</p>
+
+<h3>Recipient Picker</h3>
+<p>The Home transfer panel has a dedicated Select recipient row. It opens a modal containing beneficiary names and the Add Beneficiary button. Selecting a beneficiary closes the modal and stores the name in <code>selectedBeneficiary</code>.</p>
+</section>
+
+<section class="page">
+<h2>12. Account Limits and Profile</h2>
+<h3>Account Limits Page</h3>
+<p>The page shows daily limit and yearly limit values. Increase Limits opens a modal with reason and requested limit fields. Proceed routes to proof-of-residence upload, then proof-of-funds upload, and finally the under-review page.</p>
+
+<h3>Profile Page</h3>
+<p><code>ProfilePage.jsx</code> displays name, email, country, avatar, and account limits. Edit profile is an interface action for the prototype.</p>
+
+<h3>Under Review Page</h3>
+<p>The yellow status circle communicates that a limit request is currently being processed. Go Home returns to dashboard Home.</p>
+</section>
+
+<section class="page">
+<h2>13. Transfer Review and Payment Flow</h2>
+<p>The transfer flow uses several overlay and full-page components:</p>
+<ol>
+<li>Send confirmation: No or Yes.</li>
+<li>Transfer reason/source modal.</li>
+<li>Transfer Review page.</li>
+<li>Payment PIN modal.</li>
+<li>Important Notice page.</li>
+<li>Transfer Successful page.</li>
+</ol>
+
+<h3>Modal Form Submission</h3>
+<pre>onSubmit={(event) =&gt; {
+  event.preventDefault()
+  setShowModal(false)
+  setActiveView('review')
+}}</pre>
+
+<p><code>event.preventDefault()</code> prevents the browser from refreshing. State controls whether the modal is visible.</p>
+
+<h3>PIN Fields</h3>
+<p>The PIN input fields accept one digit and move focus to the next field using DOM focus events. The fields use <code>inputMode="numeric"</code> and <code>maxLength="1"</code>.</p>
+
+<h3>Important Notice</h3>
+<p>The notice explains that transfer funds must come from the sender's account and shows the unique account and reference number. This is a prototype display, not a real bank account.</p>
+</section>
+
+<section class="page">
+<h2>14. CSS and Responsive Design</h2>
+<h3>Where Styles Are Defined</h3>
+<p>Most page styles are in <code>src/App.css</code>, while global body and root rules are in <code>src/index.css</code>.</p>
+
+<h3>CSS Techniques Used</h3>
+<ul>
+<li>CSS Grid for dashboard cards and page columns.</li>
+<li>Flexbox for navigation, headers, actions, and forms.</li>
+<li>Fixed desktop widths around 1126px for screenshot consistency.</li>
+<li>Cards and panels with borders and border-radius.</li>
+<li>Fixed height and padding for screenshot proportions.</li>
+<li>Media queries for widths below 800px.</li>
+<li>Fixed overlays and backdrop colors for modals.</li>
+<li>Light red, green, gray, and white screenshot colors.</li>
+</ul>
+
+<h3>Example Grid Pattern</h3>
+<pre>.dashboard-content {
+  display:grid;
+  grid-template-columns:430px 380px;
+  gap:18px;
+}</pre>
+
+<h3>Why the Desktop Width Is 1126px</h3>
+<p>The supplied screenshot width was used as a visual reference. The application container is limited to approximately 1126px on large screens and uses <code>max-width:100%</code> for smaller screens.</p>
+</section>
+
+<section class="page">
+<h2>15. React Concepts Used</h2>
+<table>
+<tr><th>Concept</th><th>How It Is Used</th></tr>
+<tr><td>Components</td><td>Each page or section is a JSX component.</td></tr>
+<tr><td>Props</td><td>Callback functions and page transition actions are passed between components.</td></tr>
+<tr><td>State</td><td><code>useState</code> controls page views, form values, modals, PIN fields, and selectors.</td></tr>
+<tr><td>Controlled components</td><td>Inputs use React values and <code>onChange</code>.</td></tr>
+<tr><td>Conditional rendering</td><td><code>if</code> statements and ternary operators show one page/view at a time.</td></tr>
+<tr><td>Lists and keys</td><td><code>map()</code> creates country rows, transactions, beneficiaries, and PIN fields.</td></tr>
+<tr><td>Event handling</td><td><code>onClick</code> and <code>onSubmit</code> trigger page or modal state changes.</td></tr>
+<tr><td>Fragments</td><td>Components can return multiple sibling elements without adding a DOM wrapper.</td></tr>
+</table>
+
+<h3>Example Props</h3>
+<pre>const AddBeneficiaryPage = ({ onBack, onSubmit }) =&gt; { ... }</pre>
+
+<p><code>onBack</code> and <code>onSubmit</code> are callback props passed from <code>DashboardPage</code>. The child component calls those functions, allowing the parent dashboard state to change.</p>
+
+<h3>Example onClick</h3>
+<pre>&lt;button onClick={() =&gt; setActiveView('beneficiaries')}&gt;
+  Beneficiaries
+&lt;/button&gt;</pre>
+
+<p>The arrow function runs when the button is clicked and updates state.</p>
+</section>
+
+<section class="page">
+<h2>16. Build, Run, and Test Commands</h2>
+<table>
+<tr><th>Command</th><th>Purpose</th></tr>
+<tr><td><code>npm install</code></td><td>Install dependencies.</td></tr>
+<tr><td><code>npm run dev -- --host 127.0.0.1</code></td><td>Start the Vite development server.</td></tr>
+<tr><td><code>npm run build</code></td><td>Create the optimized production build.</td></tr>
+<tr><td><code>npm run lint</code></td><td>Check JavaScript and React code for lint errors.</td></tr>
+<tr><td><code>npm run preview</code></td><td>Serve and test the production build locally.</td></tr>
+<tr><td><code>npx vite --host 127.0.0.1</code></td><td>Alternative way to start Vite.</td></tr>
+</table>
+
+<h3>Recommended Defense Demonstration</h3>
+<ol>
+<li>Open <code>http://127.0.0.1:5173/</code>.</li>
+<li>Show the landing page.</li>
+<li>Click Login and show the login form.</li>
+<li>Click Sign in to open the dashboard.</li>
+<li>Navigate through History, Beneficiaries, Account limits, and Profile.</li>
+<li>Click a recent transfer and open the detail page.</li>
+<li>Open the transfer confirmation and show the Yes flow.</li>
+<li>Demonstrate the registration multi-step flow.</li>
+<li>Run <code>npm run build</code> and <code>npm run lint</code>.</li>
+</ol>
+</section>
+
+<section class="page">
+<h2>17. Likely Defense Questions and Answers - Part A</h2>
+
+<div class="qa"><div class="q">1. What is React?</div><div class="a">React is a JavaScript library for building user interfaces using reusable components and state.</div></div>
+<div class="qa"><div class="q">2. Which React version does this project use?</div><div class="a">React 16.14.0 and ReactDOM 16.14.0.</div></div>
+<div class="qa"><div class="q">3. What does Vite do?</div><div class="a">Vite provides a fast development server and bundles the project for production.</div></div>
+<div class="qa"><div class="q">4. What is JSX?</div><div class="a">JSX is a syntax that lets JavaScript contain HTML-like markup. It is compiled before the browser runs it.</div></div>
+<div class="qa"><div class="q">5. What is a component?</div><div class="a">A component is a reusable JavaScript function that returns JSX. Examples include <code>LoginPage</code>, <code>DashboardPage</code>, and <code>ProfilePage</code>.</div></div>
+<div class="qa"><div class="q">6. What is <code>useState</code>?</div><div class="a"><code>useState</code> is a React Hook that stores component state and causes the component to re-render when the state changes.</div></div>
+<div class="qa"><div class="q">7. What is state?</div><div class="a">State is data a component manages internally and can update based on user actions.</div></div>
+<div class="qa"><div class="q">8. What is a controlled input?</div><div class="a">An input controlled by React has a value from state and updates through <code>onChange</code>.</div></div>
+<div class="qa"><div class="q">9. What is <code>event.preventDefault()</code>?</div><div class="a">It stops a form or link from performing the browser's default reload/navigation behavior.</div></div>
+<div class="qa"><div class="q">10. What is <code>props</code>?</div><div class="a">Props are values passed from a parent component to a child component.</div></div>
+<div class="qa"><div class="q">11. What is the purpose of <code>App.jsx</code>?</div><div class="a">It controls top-level state and decides whether to render Landing, Login, Register, or Dashboard.</div></div>
+<div class="qa"><div class="q">12. How are the pages connected?</div><div class="a">They are connected using callback props and state values. Clicking a button calls <code>setPage</code> or <code>setActiveView</code>.</div></div>
+<div class="qa"><div class="q">13. Why didn't you use React Router?</div><div class="a">The project is a screenshot-based prototype and can demonstrate page navigation through state. React Router was not required for the supplied screens.</div></div>
+<div class="qa"><div class="q">14. What is a conditional render?</div><div class="a">It means React shows or hides components depending on a condition, such as <code>activeView === 'profile'</code>.</div></div>
+<div class="qa"><div class="q">15. What is <code>map()</code> used for?</div><div class="a">It creates multiple repeated interface elements from arrays, such as countries, PIN fields, beneficiaries, and transfer rows.</div></div>
+</section>
+
+<section class="page">
+<h2>18. Likely Defense Questions and Answers - Part B</h2>
+
+<div class="qa"><div class="q">16. Why did you split files into folders?</div><div class="a">To separate responsibilities and make the project easier to read, maintain, and explain.</div></div>
+<div class="qa"><div class="q">17. What is <code>src/main.jsx</code> responsible for?</div><div class="a">It imports React, ReactDOM, global CSS, and <code>App.jsx</code>, then mounts the application to the root HTML element.</div></div>
+<div class="qa"><div class="q">18. What does <code>ReactDOM.render</code> do?</div><div class="a">It renders React JSX into the browser DOM. It is the React 16-style root API.</div></div>
+<div class="qa"><div class="q">19. What does <code>StrictMode</code> do?</div><div class="a">It is a development helper that activates extra checks. It does not add visible UI.</div></div>
+<div class="qa"><div class="q">20. How does the Login button work?</div><div class="a">The landing page receives <code>onLogin</code>. Clicking it calls <code>setPage('login')</code>.</div></div>
+<div class="qa"><div class="q">21. How does Sign in work?</div><div class="a">The login form calls <code>onSignIn</code> on submit, changing the top page state to dashboard.</div></div>
+<div class="qa"><div class="q">22. Are login credentials validated?</div><div class="a">No. They are not connected to a backend. A real version would validate them through secure server/API code.</div></div>
+<div class="qa"><div class="q">23. How does registration proceed?</div><div class="a"><code>registerStep</code> changes through signup, verify, upload, photograph, residence, PIN, and confirm-PIN states.</div></div>
+<div class="qa"><div class="q">24. What is the purpose of the PIN?</div><div class="a">It visually represents a transaction-security step. In a real system it would be securely stored and verified by the backend.</div></div>
+<div class="qa"><div class="q">25. How does the dashboard sidebar work?</div><div class="a">Each button calls <code>setActiveView()</code> with a value. Conditional rendering shows the matching view.</div></div>
+<div class="qa"><div class="q">26. How does the transaction history open details?</div><div class="a">The first table row receives an <code>onClick</code> callback and changes the dashboard view to detail.</div></div>
+<div class="qa"><div class="q">27. How does Add Beneficiary work?</div><div class="a">It changes the active dashboard view to <code>add-beneficiary</code>. Submitting it changes the view back to <code>beneficiaries</code>.</div></div>
+<div class="qa"><div class="q">28. How does Account Limits work?</div><div class="a">The sidebar or Home link changes to the limits view. Increase Limits opens a modal. Proceed moves through document upload and under-review states.</div></div>
+<div class="qa"><div class="q">29. How does the recipient dropdown work?</div><div class="a">The recipient row opens a local modal containing beneficiary entries. Selecting a row stores the name in <code>selectedBeneficiary</code>.</div></div>
+<div class="qa"><div class="q">30. What happens when Send is clicked?</div><div class="a">It opens a Yes/No confirmation modal. Yes opens transfer details, Send now opens review, Make payment opens PIN, Next opens notice, and Done opens success.</div></div>
+</section>
+
+<section class="page">
+<h2>19. Likely Defense Questions and Answers - Part C</h2>
+
+<div class="qa"><div class="q">31. What is the purpose of CSS Grid?</div><div class="a">It positions elements into rows and columns, such as the dashboard or two-column forms.</div></div>
+<div class="qa"><div class="q">32. What is Flexbox used for?</div><div class="a">Flexbox aligns items horizontally or vertically in navigation bars, cards, headers, and action groups.</div></div>
+<div class="qa"><div class="q">33. What is a modal?</div><div class="a">A modal is an overlay rendered temporarily above the main interface, controlled by state.</div></div>
+<div class="qa"><div class="q">34. How is an overlay positioned?</div><div class="a">The overlay uses <code>position: fixed</code>, <code>inset: 0</code>, a backdrop color, and CSS Grid centering.</div></div>
+<div class="qa"><div class="q">35. Why does <code>event.preventDefault()</code> appear in forms?</div><div class="a">It stops the browser from refreshing or navigating when a form is submitted.</div></div>
+<div class="qa"><div class="q">36. What is an array key in React?</div><div class="a">A key helps React identify list items. It should be unique and stable within the list.</div></div>
+<div class="qa"><div class="q">37. How do you search for text in the project?</div><div class="a">Use VS Code search or a terminal tool such as <code>rg</code>; the project also has component and CSS search capabilities.</div></div>
+<div class="qa"><div class="q">38. What is ESLint?</div><div class="a">ESLint analyzes JavaScript and React code to find lint problems and unused variables.</div></div>
+<div class="qa"><div class="q">39. What is <code>npm run build</code> for?</div><div class="a">It creates an optimized production build and catches JSX/module errors.</div></div>
+<div class="qa"><div class="q">40. What is <code>npm run lint</code> for?</div><div class="a">It checks source code against lint rules. A clean result means no configured lint errors were found.</div></div>
+<div class="qa"><div class="q">41. What is <code>npm run dev</code> for?</div><div class="a">It starts Vite's local development server with hot reload.</div></div>
+<div class="qa"><div class="q">42. What is hot reload?</div><div class="a">It updates the browser automatically after source changes without manually restarting the server.</div></div>
+<div class="qa"><div class="q">43. What is the difference between development and production builds?</div><div class="a">Development is designed for editing/debugging. Production is optimized and placed in <code>dist</code>.</div></div>
+<div class="qa"><div class="q">44. How would you connect this to a backend?</div><div class="a">Use APIs for login, registration, transactions, beneficiaries, and limits. Store sensitive data and use authentication, authorization, password hashing, and server-side validation.</div></div>
+<div class="qa"><div class="q">45. What should be improved before production?</div><div class="a">Real authentication, database storage, API integration, route URLs, input validation, secure PIN handling, upload validation, error/loading states, payment provider integration, and backend audit logs.</div></div>
+<div class="qa"><div class="q">46. What would you explain for a real PIN?</div><div class="a">A PIN must never be stored in plain React state after submission or in local storage. The backend should verify a securely hashed or encrypted credential.</div></div>
+<div class="qa"><div class="q">47. How would you improve navigation?</div><div class="a">Add React Router for browser URLs and history support, protected dashboard routes, and direct page refresh support.</div></div>
+<div class="qa"><div class="q">48. How would you improve file uploads?</div><div class="a">Validate file type and size on both client and server, upload securely, store with controlled permissions, and prevent unsafe file execution.</div></div>
+<div class="qa"><div class="q">49. How would you improve form validation?</div><div class="a">Use required fields, email/phone patterns, password rules, confirm-password matching, account-number validation, and server-side checks.</div></div>
+<div class="qa"><div class="q">50. What were the biggest challenges?</div><div class="a">Matching several screenshot layouts, managing many views, preserving React 16 compatibility, organizing files, and maintaining consistent spacing and navigation.</div></div>
+</section>
+
+<section class="page">
+<h2>20. Demo Script for Defense</h2>
+<h3>Opening</h3>
+<p>“This project is a React 16 front-end implementation of a money-transfer application. I recreated the supplied screenshots as separate components and connected them using React state.”</p>
+
+<h3>Landing and Login</h3>
+<p>“The landing page is the public entry point. Clicking Login opens LoginPage, and Sign in changes the top-level page state to DashboardPage.”</p>
+
+<h3>Registration</h3>
+<p>“Register opens a multi-step process managed by <code>registerStep</code>. Each submission updates this state and renders a new registration page.”</p>
+
+<h3>Dashboard</h3>
+<p>“DashboardPage uses <code>activeView</code> for the sidebar. This allows the Home, History, Beneficiaries, Account Limits, and Profile views to share the dashboard shell.”</p>
+
+<h3>Transfer Flow</h3>
+<p>“The Send button opens a confirmation modal. Yes opens transfer details, Send now opens Review, Make payment opens the PIN, Next opens the Important Notice, and Done opens the success page.”</p>
+
+<h3>Technical Closing</h3>
+<p>“The front-end is responsive, modular, and lint/build tested. The prototype uses state rather than a backend, so the next stage would be API integration and secure server-side validation.”</p>
+
+<h2>Final Checklist</h2>
+<ul>
+<li>Know the difference between <code>App.jsx</code> and <code>DashboardPage.jsx</code>.</li>
+<li>Be able to explain <code>useState</code>.</li>
+<li>Be able to explain <code>props</code>.</li>
+<li>Be able to explain conditional rendering.</li>
+<li>Be able to explain <code>onSubmit</code> and <code>event.preventDefault()</code>.</li>
+<li>Know why React 16 uses <code>ReactDOM.render()</code>.</li>
+<li>Know the project is frontend-only.</li>
+<li>Know how to run <code>npm install</code>, <code>npm run dev</code>, <code>npm run build</code>, and <code>npm run lint</code>.</li>
+<li>Be ready to propose a real backend and database improvement.</li>
+</ul>
+
+<p class="small">Prepared for: Frica Xchange project defense | Current project structure and implementation snapshot</p>
+</section>
+
+</body>
+</html>
